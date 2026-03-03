@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Zero Trust AI Chat</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 520px;
+            height: 680px;
+            backdrop-filter: blur(20px);
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .header {
+            text-align: center;
+            padding: 18px;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .chatbox {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 75%;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .user {
+            background: #00c6ff;
+            color: black;
+            align-self: flex-end;
+        }
+
+        .bot {
+            background: rgba(255,255,255,0.8);
+            color: black;
+            align-self: flex-start;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        button {
+            margin-left: 10px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: none;
+            background: #00c6ff;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0096c7;
+        }
+
+        .typing {
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">
+        🔐 Zero Trust AI Secure Chat
+    </div>
+
+    <div class="chatbox" id="chatbox"></div>
+
+    <div class="input-area">
+        <input type="text" id="message" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()"/>
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    let message = document.getElementById("message").value.trim();
+    let chatbox = document.getElementById("chatbox");
+
+    if (!message) return;
+
+    chatbox.innerHTML += `<div class="message user">${message}</div>`;
+    document.getElementById("message").value = "";
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    // Typing animation
+    let typingDiv = document.createElement("div");
+    typingDiv.className = "message bot typing";
+    typingDiv.id = "typing";
+    typingDiv.innerText = "Bot is typing...";
+    chatbox.appendChild(typingDiv);
+    chatbox.scrollTop = chatbox.scrollHeight;
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: message})
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("typing").remove();
+        chatbox.innerHTML += `<div class="message bot">${data.response}</div>`;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    });
+}
+</script>
+
+</body>
+</html>
